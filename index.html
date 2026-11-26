@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5b2a86">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ZK POS">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<title>Zona Kids · POS</title>
+<style>
+:root{--morado:#5b2a86;--rosa:#d62a86;--papel:#f7f2fb;--blanco:#fff;--tinta:#26182f;--gris:#6c5d7a;--linea:#e0d6ea;--rojo:#c0392b;--rojo-suave:#fbe4e0}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--papel);color:var(--tinta);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#frame{flex:1;width:100%;min-height:0;border:0;display:block;background:var(--papel)}
+#carga,#sinConexion{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:var(--papel)}
+#carga{z-index:10}
+#sinConexion{z-index:20}
+#carga[hidden],#sinConexion[hidden],#banner[hidden]{display:none!important}
+.giro{width:44px;height:44px;border:5px solid var(--linea);border-top-color:var(--morado);border-radius:50%;animation:g 0.9s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
+#carga p,#sinConexion p{margin:0;color:var(--gris);font-size:15px;max-width:340px;line-height:1.4}
+#sinConexion h2{margin:0;font-size:20px;color:var(--morado)}
+.btn{min-height:48px;padding:12px 22px;border-radius:12px;border:0;background:var(--morado);color:#fff;font-weight:600;font-size:16px;cursor:pointer}
+.btn.sec{background:var(--blanco);color:var(--morado);border:1.5px solid var(--linea)}
+.aviso{color:var(--rojo);background:var(--rojo-suave);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600}
+#banner{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:var(--blanco);border:1.5px solid var(--linea);border-top:5px solid var(--rosa);border-radius:16px;box-shadow:0 12px 30px rgba(91,42,134,.22);padding:14px 16px;z-index:30;display:grid;gap:10px;max-width:520px;margin:0 auto}
+#banner h3{margin:0;font-size:16px;color:var(--morado)}
+#banner p{margin:0;font-size:14px;color:var(--gris);line-height:1.4}
+#banner .acc{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#banner .acc .btn{min-height:40px;padding:8px 14px;font-size:15px}
+#banner ol{margin:0;padding-left:20px;font-size:14px;color:var(--tinta);line-height:1.5}
+</style>
+</head>
+<body>
+
+<div id="carga">
+  <div class="giro" aria-hidden="true"></div>
+  <p>Abriendo el punto de venta…</p>
+</div>
+
+<div id="sinConexion" hidden>
+  <h2>Sin conexión</h2>
+  <p>Esta aplicación necesita internet para vender, consultar inventario y guardar ventas. Las ventas no se guardan sin conexión.</p>
+  <button class="btn" id="reintentar">Reintentar</button>
+</div>
+
+<div id="banner" hidden role="dialog" aria-live="polite">
+  <h3 id="bTitulo">Instala la app en tu pantalla de inicio</h3>
+  <p id="bTexto"></p>
+  <ol id="bPasos" hidden>
+    <li>Toca el botón <b>Compartir</b> de Safari (cuadro con flecha).</li>
+    <li>Elige <b>«Añadir a pantalla de inicio»</b>.</li>
+    <li>Confirma con <b>Añadir</b>.</li>
+  </ol>
+  <div class="acc">
+    <button class="btn sec" id="bLuego">Ahora no</button>
+    <button class="btn" id="bInstalar" hidden>Instalar</button>
+  </div>
+</div>
+
+<iframe id="frame" title="Punto de venta Zona Kids" allow="clipboard-write" referrerpolicy="no-referrer-when-downgrade"></iframe>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  const URL_POS = (window.POS_CONFIG && window.POS_CONFIG.appsScriptUrl) || '';
+  const frame = document.getElementById('frame');
+  const carga = document.getElementById('carga');
+  const sinConexion = document.getElementById('sinConexion');
+  let timer = null;
+
+  /* ---------- Pantallas ---------- */
+  function cargarPOS() {
+    if (!URL_POS || URL_POS.indexOf('PEGA_AQUI') >= 0) {
+      carga.innerHTML = '<p class="aviso">Falta configurar la URL de Apps Script en config.js.</p>';
+      carga.hidden = false;
+      return;
+    }
+    if (!navigator.onLine) { mostrarSinConexion(); return; }
+    sinConexion.hidden = true;
+    carga.hidden = false;
+    carga.innerHTML = '<div class="giro" aria-hidden="true"></div><p>Abriendo el punto de venta…</p>';
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      carga.innerHTML = '<p>La aplicación tarda demasiado en responder.</p><button class="btn" id="reint2">Reintentar</button>';
+      document.getElementById('reint2').onclick = cargarPOS;
+    }, 25000);
+    frame.src = URL_POS;
+  }
+
+  function mostrarSinConexion() {
+    carga.hidden = true;
+    sinConexion.hidden = false;
+  }
+
+
+
+  window.addEventListener('offline', mostrarSinConexion);
+  window.addEventListener('online', () => {
+    if (!sinConexion.hidden) cargarPOS();
+  });
+  document.getElementById('reintentar').onclick = () => { if (navigator.onLine) cargarPOS(); };
+
+  frame.addEventListener('load', () => {
+    if (!frame.src || frame.src === 'about:blank') return;
+    clearTimeout(timer);
+    carga.hidden = true;
+    sinConexion.hidden = true;
+  });
+
+  /* ---------- Service Worker (solo recursos estáticos de esta shell) ---------- */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+
+  /* ---------- Instalación ---------- */
+  const banner = document.getElementById('banner');
+  const bTitulo = document.getElementById('bTitulo');
+  const bTexto = document.getElementById('bTexto');
+  const bPasos = document.getElementById('bPasos');
+  const bInstalar = document.getElementById('bInstalar');
+  const KEY_LUEGO = 'zkpos_instalar_luego';
+  const DIAS_LUEGO = 7;
+
+  const esStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  const esIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const esSafari = esIOS && /Safari/.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
+
+  function aplazado() {
+    const t = parseInt(localStorage.getItem(KEY_LUEGO) || '0', 10);
+    return t && (Date.now() - t) < DIAS_LUEGO * 86400000;
+  }
+  function posponer() {
+    try { localStorage.setItem(KEY_LUEGO, String(Date.now())); } catch (e) {}
+    banner.hidden = true;
+  }
+  document.getElementById('bLuego').onclick = posponer;
+
+  let promptDiferido = null;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    promptDiferido = e;
+    if (!esStandalone && !aplazado()) mostrarBannerAndroid();
+  });
+  bInstalar.onclick = async () => {
+    if (!promptDiferido) return;
+    promptDiferido.prompt();
+    const r = await promptDiferido.userChoice;
+    promptDiferido = null;
+    banner.hidden = true;
+    if (r.outcome !== 'accepted') posponer();
+  };
+  window.addEventListener('appinstalled', () => { banner.hidden = true; });
+
+  function mostrarBannerAndroid() {
+    bTitulo.textContent = 'Instala la app';
+    bTexto.textContent = 'Ábrela desde tu pantalla de inicio, a pantalla completa.';
+    bPasos.hidden = true;
+    bInstalar.hidden = false;
+    banner.hidden = false;
+  }
+  function mostrarBannerIOS() {
+    bTitulo.textContent = 'Instala la app en tu iPhone o iPad';
+    bTexto.textContent = 'Desde Safari, sigue estos pasos:';
+    bPasos.hidden = false;
+    bInstalar.hidden = true;
+    banner.hidden = false;
+  }
+  if (!esStandalone && esIOS && esSafari && !aplazado()) mostrarBannerIOS();
+
+  cargarPOS();
+})();
+</script>
+</body>
+</html>
