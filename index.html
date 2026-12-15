@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#5b2a86">
+<meta name="theme-color" content="#5b67f1">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -13,27 +13,35 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <title>Zona Kids · POS</title>
 <style>
-:root{--morado:#5b2a86;--rosa:#d62a86;--papel:#f7f2fb;--blanco:#fff;--tinta:#26182f;--gris:#6c5d7a;--linea:#e0d6ea;--rojo:#c0392b;--rojo-suave:#fbe4e0}
+:root{
+  --morado:#5b67f1;--morado-osc:#4650d6;--violeta:#8b5cf6;
+  --grad:linear-gradient(135deg, #5b67f1 0%, #8b5cf6 100%);
+  --papel:#eef1f7;--blanco:#fff;--tinta:#1b2640;--gris:#6b7794;--linea:#e3e8f2;
+  --rojo:#ef4444;--rojo-suave:#fee4e4
+}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;background:var(--papel);color:var(--tinta);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 #frame{flex:1;width:100%;min-height:0;border:0;display:block;background:var(--papel)}
-#carga,#sinConexion{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:var(--papel)}
+#carga,#sinConexion{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:var(--grad);color:#fff}
 #carga{z-index:10}
 #sinConexion{z-index:20}
 #carga[hidden],#sinConexion[hidden],#banner[hidden]{display:none!important}
-.giro{width:44px;height:44px;border:5px solid var(--linea);border-top-color:var(--morado);border-radius:50%;animation:g 0.9s linear infinite}
+.giro{width:46px;height:46px;border:4px solid rgba(255,255,255,.28);border-top-color:#fff;border-radius:50%;animation:g 0.85s linear infinite}
 @keyframes g{to{transform:rotate(360deg)}}
-#carga p,#sinConexion p{margin:0;color:var(--gris);font-size:15px;max-width:340px;line-height:1.4}
-#sinConexion h2{margin:0;font-size:20px;color:var(--morado)}
-.btn{min-height:48px;padding:12px 22px;border-radius:12px;border:0;background:var(--morado);color:#fff;font-weight:600;font-size:16px;cursor:pointer}
-.btn.sec{background:var(--blanco);color:var(--morado);border:1.5px solid var(--linea)}
-.aviso{color:var(--rojo);background:var(--rojo-suave);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600}
-#banner{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:var(--blanco);border:1.5px solid var(--linea);border-top:5px solid var(--rosa);border-radius:16px;box-shadow:0 12px 30px rgba(91,42,134,.22);padding:14px 16px;z-index:30;display:grid;gap:10px;max-width:520px;margin:0 auto}
-#banner h3{margin:0;font-size:16px;color:var(--morado)}
+#carga p,#sinConexion p{margin:0;color:rgba(255,255,255,.92);font-size:15px;max-width:340px;line-height:1.45;font-weight:500}
+#sinConexion h2{margin:0;font-size:22px;color:#fff;font-weight:800}
+.btn{min-height:48px;padding:12px 22px;border-radius:14px;border:0;background:var(--grad);color:#fff;font-weight:700;font-size:16px;cursor:pointer;box-shadow:0 10px 22px -10px rgba(91,103,241,.85);transition:filter .15s,transform .12s}
+.btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn.sec{background:var(--blanco);color:var(--morado);border:1.5px solid var(--linea);box-shadow:none}
+#sinConexion .btn{background:#fff;color:var(--morado);box-shadow:0 12px 26px rgba(0,0,0,.2)}
+.aviso{color:var(--rojo);background:var(--rojo-suave);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600}
+#banner{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:var(--blanco);border:0;border-radius:20px;box-shadow:0 18px 42px rgba(27,38,64,.24);padding:16px 18px;z-index:30;display:grid;gap:10px;max-width:520px;margin:0 auto;overflow:hidden}
+#banner::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--grad)}
+#banner h3{margin:0;font-size:16px;color:var(--tinta);font-weight:800}
 #banner p{margin:0;font-size:14px;color:var(--gris);line-height:1.4}
 #banner .acc{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
-#banner .acc .btn{min-height:40px;padding:8px 14px;font-size:15px}
+#banner .acc .btn{min-height:40px;padding:8px 16px;font-size:14.5px;border-radius:12px}
 #banner ol{margin:0;padding-left:20px;font-size:14px;color:var(--tinta);line-height:1.5}
 </style>
 </head>

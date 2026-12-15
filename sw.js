@@ -1,5 +1,5 @@
 // Service Worker de la shell. NUNCA cachea respuestas de Apps Script ni datos del POS.
-const VERSION = 'zk-pos-shell-v5';
+const VERSION = 'zk-pos-shell-v6';
 const ESTATICOS = [
   './index.html',
   './manifest.webmanifest',
