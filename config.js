@@ -2,5 +2,5 @@
 // Apps Script > Implementar > Nueva implementación > Aplicación web
 //   Ejecutar como: Yo · Quién tiene acceso: Cualquiera
 window.POS_CONFIG = {
-  appsScriptUrl: 'https://script.google.com/macros/s/AKfycbzC76SCMRAia3MRr2hxapxCN0ihToliBUvecT6KLdcXzOqvWHZ3YRmJkQDxR1p4ab_z/exec'
+  appsScriptUrl: 'https://script.google.com/macros/s/AKfycbxiViqzknAndY9wKxpIGDosUd5fjCcPGJj0mpg_FmoCByqIK4fVXfuhQXeUNzPAIXIO/exec'
 };
